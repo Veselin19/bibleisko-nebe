@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Библейско небе — Веселин</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a122c'/%3E%3Cpath d='M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2 2-6.5z' fill='%23ffd479'/%3E%3C/svg%3E">
-<meta name="description" content="Интерактивна 3D звездна карта на Библията на български от Веселин: 140 личности, места, събития и теми, тематични маршрути, викторина, хронология и препратки към стихове.">
+<meta name="description" content="Интерактивна 3D звездна карта на Библията на български от Веселин: 150 личности, места, събития и теми, тематични маршрути, викторина, хронология и препратки към стихове.">
 <meta name="author" content="Веселин">
 <style>
   :root {
@@ -36,252 +36,37 @@
     --panel-w: 365px;
     --footer-h: 28px;
   }
-
   *, *::before, *::after { box-sizing: border-box; }
-
-  html, body {
-    height: 100%;
-    margin: 0;
-    overflow: hidden;
-    background: #040814;
-    color: var(--text);
-    font: 15px/1.55 var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-
-  body {
-    display: flex;
-    flex-direction: column;
-  }
-
-  input, textarea, .selectable {
-    user-select: text;
-    -webkit-user-select: text;
-  }
-
-  /* ── Main Sky Viewport (watermark sits OUTSIDE this container) ── */
-  #sky-stage {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    width: 100%;
-    overflow: hidden;
-    background: var(--sky-deep);
-  }
-
-  canvas#c {
-    display: block;
-    width: 100%;
-    height: 100%;
-    touch-action: none;
-    cursor: grab;
-    background:
-      radial-gradient(ellipse 90% 70% at 50% 45%, rgba(28, 49, 106, 0.42), transparent 72%),
-      radial-gradient(ellipse 65% 55% at 18% 82%, rgba(22, 64, 88, 0.24), transparent 70%),
-      radial-gradient(ellipse 55% 45% at 86% 18%, rgba(86, 56, 40, 0.16), transparent 68%),
-      linear-gradient(170deg, #050918 0%, #0a122c 52%, #0e193a 100%);
-  }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: #040814; color: var(--text); font: 15px/1.55 var(--font-sans); -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+  body { display: flex; flex-direction: column; }
+  input, textarea, .selectable { user-select: text; -webkit-user-select: text; }
+  #sky-stage { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; overflow: hidden; background: var(--sky-deep); }
+  canvas#c { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; background: radial-gradient(ellipse 90% 70% at 50% 45%, rgba(28, 49, 106, 0.42), transparent 72%), radial-gradient(ellipse 65% 55% at 18% 82%, rgba(22, 64, 88, 0.24), transparent 70%), radial-gradient(ellipse 55% 45% at 86% 18%, rgba(86, 56, 40, 0.16), transparent 68%), linear-gradient(170deg, #050918 0%, #0a122c 52%, #0e193a 100%); }
   canvas#c.dragging { cursor: grabbing; }
   canvas#c.hovering { cursor: pointer; }
-
-  /* ── Outer Attribution Footer (outside the sky map!) ── */
-  footer#site-credit {
-    flex: 0 0 auto;
-    min-height: calc(var(--footer-h) + var(--safe-bottom));
-    padding: 5px calc(14px + var(--safe-right)) calc(5px + var(--safe-bottom)) calc(14px + var(--safe-left));
-    background: #040814;
-    border-top: 1px solid rgba(166, 190, 255, 0.14);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    font: 500 12px/1.2 var(--font-sans);
-    letter-spacing: 0.03em;
-    color: rgba(208, 220, 248, 0.72);
-    z-index: 50;
-  }
-  footer#site-credit .credit-brand {
-    color: rgba(255, 212, 121, 0.86);
-    font-family: var(--font-serif);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  footer#site-credit .credit-note {
-    color: rgba(165, 182, 220, 0.56);
-    font-size: 11px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* ── Top HUD Bar ── */
-  header.topbar {
-    position: absolute;
-    top: 0; left: 0; right: 0;
-    z-index: 20;
-    padding: calc(11px + var(--safe-top)) calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left));
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    pointer-events: none;
-  }
-
-  .top-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    flex-wrap: wrap;
-  }
-
-  .brand-row {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    pointer-events: auto;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 13px 7px 10px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  }
-  .brand-mark {
-    width: 17px; height: 17px; flex: 0 0 auto;
-    color: var(--gold);
-    filter: drop-shadow(0 0 6px rgba(255, 212, 121, 0.6));
-  }
-  h1 {
-    margin: 0;
-    font: 600 1.02rem/1.1 var(--font-serif);
-    letter-spacing: 0.02em;
-    color: var(--text);
-    white-space: nowrap;
-  }
-
-  /* ── View Switcher ── */
-  .view-switch {
-    display: flex;
-    align-items: center;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    pointer-events: auto;
-  }
-  .view-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    height: 30px;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text-muted);
-    font: 500 0.82rem/1 var(--font-sans);
-    cursor: pointer;
-    transition: background 0.16s, color 0.16s;
-    white-space: nowrap;
-  }
+  footer#site-credit { flex: 0 0 auto; min-height: calc(var(--footer-h) + var(--safe-bottom)); padding: 5px calc(14px + var(--safe-right)) calc(5px + var(--safe-bottom)) calc(14px + var(--safe-left)); background: #040814; border-top: 1px solid rgba(166, 190, 255, 0.14); display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 12px/1.2 var(--font-sans); letter-spacing: 0.03em; color: rgba(208, 220, 248, 0.72); z-index: 50; }
+  footer#site-credit .credit-brand { color: rgba(255, 212, 121, 0.86); font-family: var(--font-serif); font-weight: 600; white-space: nowrap; }
+  footer#site-credit .credit-note { color: rgba(165, 182, 220, 0.56); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header.topbar { position: absolute; top: 0; left: 0; right: 0; z-index: 20; padding: calc(11px + var(--safe-top)) calc(14px + var(--safe-right)) 0 calc(14px + var(--safe-left)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .top-row { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .brand-row { display: flex; align-items: center; gap: 9px; pointer-events: auto; }
+  .brand { display: flex; align-items: center; gap: 8px; padding: 7px 13px 7px 10px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
+  .brand-mark { width: 17px; height: 17px; flex: 0 0 auto; color: var(--gold); filter: drop-shadow(0 0 6px rgba(255, 212, 121, 0.6)); }
+  h1 { margin: 0; font: 600 1.02rem/1.1 var(--font-serif); letter-spacing: 0.02em; color: var(--text); white-space: nowrap; }
+  .view-switch { display: flex; align-items: center; padding: 3px; border-radius: 999px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); pointer-events: auto; }
+  .view-btn { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: 500 0.82rem/1 var(--font-sans); cursor: pointer; transition: background 0.16s, color 0.16s; white-space: nowrap; }
   .view-btn:hover { color: var(--text); }
-  .view-btn.active {
-    background: var(--gold);
-    color: #0b1229;
-    font-weight: 600;
-    box-shadow: 0 2px 10px rgba(255, 212, 121, 0.35);
-  }
-
-  /* ── Search Box ── */
-  .search-wrap {
-    position: relative;
-    pointer-events: auto;
-  }
-  .search-icon {
-    position: absolute;
-    left: 11px; top: 50%;
-    transform: translateY(-50%);
-    width: 15px; height: 15px;
-    color: var(--text-muted);
-    pointer-events: none;
-  }
-  #q {
-    width: 225px;
-    height: 36px;
-    padding: 0 32px 0 34px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: var(--text);
-    font: 0.88rem/1 var(--font-sans);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, width 0.2s;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  }
+  .view-btn.active { background: var(--gold); color: #0b1229; font-weight: 600; box-shadow: 0 2px 10px rgba(255, 212, 121, 0.35); }
+  .search-wrap { position: relative; pointer-events: auto; }
+  .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-muted); pointer-events: none; }
+  #q { width: 225px; height: 36px; padding: 0 32px 0 34px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text); font: 0.88rem/1 var(--font-sans); outline: none; transition: border-color 0.2s, box-shadow 0.2s, width 0.2s; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
   #q::placeholder { color: rgba(174, 190, 224, 0.68); }
-  #q::-webkit-search-cancel-button,
-  #q::-webkit-search-decoration {
-    -webkit-appearance: none;
-    appearance: none;
-    display: none;
-  }
-  #q:focus {
-    border-color: rgba(255, 212, 121, 0.55);
-    box-shadow: 0 0 0 3px rgba(255, 212, 121, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35);
-    width: 260px;
-  }
-  #q-clear {
-    position: absolute;
-    right: 6px; top: 50%;
-    transform: translateY(-50%);
-    width: 24px; height: 24px;
-    border: 0; border-radius: 50%;
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text-muted);
-    display: grid; place-items: center;
-    cursor: pointer; font-size: 14px; padding: 0;
-  }
+  #q::-webkit-search-cancel-button, #q::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+  #q:focus { border-color: rgba(255, 212, 121, 0.55); box-shadow: 0 0 0 3px rgba(255, 212, 121, 0.14), 0 8px 24px rgba(0, 0, 0, 0.35); width: 260px; }
+  #q-clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: var(--text-muted); display: grid; place-items: center; cursor: pointer; font-size: 14px; padding: 0; }
   #q-clear:hover { background: rgba(255, 255, 255, 0.18); color: var(--text); }
-
-  #search-results {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 270px;
-    max-width: 340px;
-    max-height: 320px;
-    overflow-y: auto;
-    background: var(--surface-strong);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid var(--border-strong);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    padding: 6px;
-    z-index: 45;
-  }
-  .sr-item {
-    width: 100%;
-    display: flex; align-items: center; gap: 10px;
-    padding: 8px 10px;
-    border: 0; border-radius: 10px;
-    background: transparent; color: var(--text);
-    text-align: left; cursor: pointer; font: inherit;
-    transition: background 0.12s;
-  }
+  #search-results { position: absolute; top: calc(100% + 6px); left: 0; min-width: 270px; max-width: 340px; max-height: 320px; overflow-y: auto; background: var(--surface-strong); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow); padding: 6px; z-index: 45; }
+  .sr-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; font: inherit; transition: background 0.12s; }
   .sr-item:hover, .sr-item.active { background: rgba(255, 212, 121, 0.14); }
   .sr-dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 8px currentColor; }
   .sr-meta { min-width: 0; flex: 1; }
@@ -289,135 +74,22 @@
   .sr-sub { display: block; font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sr-type { font-size: 0.69rem; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; padding: 2px 7px; flex: 0 0 auto; }
   .sr-empty { padding: 12px; font-size: 0.85rem; color: var(--text-muted); text-align: center; }
-
-  /* ── Top-Right Action Tools ── */
-  .tool-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: auto;
-    pointer-events: auto;
-  }
-
-  .tool-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    color: var(--text);
-    font: 500 0.82rem/1 var(--font-sans);
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-    transition: background 0.16s, border-color 0.16s, color 0.16s;
-    white-space: nowrap;
-  }
+  .tool-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; pointer-events: auto; }
+  .tool-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--text); font: 500 0.82rem/1 var(--font-sans); cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: background 0.16s, border-color 0.16s, color 0.16s; white-space: nowrap; }
   .tool-btn:hover { background: rgba(30, 48, 96, 0.88); border-color: var(--border-strong); color: var(--gold); }
-  .tool-btn.active {
-    background: rgba(255, 212, 121, 0.18);
-    border-color: rgba(255, 212, 121, 0.48);
-    color: var(--gold);
-  }
+  .tool-btn.active { background: rgba(255, 212, 121, 0.18); border-color: rgba(255, 212, 121, 0.48); color: var(--gold); }
   .tool-btn svg { width: 14px; height: 14px; flex: 0 0 auto; }
-
-  /* ── Sub-row Category Chips ── */
-  .sub-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    pointer-events: none;
-  }
-  .filters {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px;
-    border-radius: 999px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-    pointer-events: auto;
-  }
-  .chip {
-    display: inline-flex; align-items: center; gap: 6px;
-    height: 27px; padding: 0 10px;
-    border: 0; border-radius: 999px;
-    background: transparent; color: var(--text-muted);
-    font: 500 0.78rem/1 var(--font-sans);
-    cursor: pointer; white-space: nowrap;
-    transition: background 0.16s, color 0.16s;
-  }
+  .sub-row { display: flex; align-items: center; gap: 8px; pointer-events: none; }
+  .filters { display: inline-flex; align-items: center; gap: 3px; padding: 3px; border-radius: 999px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); pointer-events: auto; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 27px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: 500 0.78rem/1 var(--font-sans); cursor: pointer; white-space: nowrap; transition: background 0.16s, color 0.16s; }
   .chip:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
-  .chip.active {
-    background: rgba(255, 212, 121, 0.16);
-    color: var(--text);
-    box-shadow: inset 0 0 0 1px rgba(255, 212, 121, 0.35);
-  }
+  .chip.active { background: rgba(255, 212, 121, 0.16); color: var(--text); box-shadow: inset 0 0 0 1px rgba(255, 212, 121, 0.35); }
   .chip-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
   .chip-count { font-size: 0.7rem; opacity: 0.65; font-variant-numeric: tabular-nums; }
-
-  #f-mobile {
-    display: none;
-    height: 36px;
-    padding: 0 10px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font: 500 0.82rem/1 var(--font-sans);
-    backdrop-filter: blur(14px);
-    outline: none;
-    pointer-events: auto;
-  }
-
-  /* ── Routes Popover Menu ── */
-  #routes-menu {
-    position: absolute;
-    top: calc(56px + var(--safe-top));
-    right: calc(14px + var(--safe-right));
-    width: 310px;
-    max-width: calc(100vw - 28px);
-    z-index: 42;
-    padding: 10px;
-    border-radius: 16px;
-    background: var(--surface-strong);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--border-strong);
-    box-shadow: var(--shadow);
-  }
-  .menu-title {
-    margin: 2px 6px 8px;
-    font: 600 0.72rem/1.2 var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
-    color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .route-option {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 9px 11px;
-    border: 1px solid transparent;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text);
-    text-align: left;
-    cursor: pointer;
-    margin-bottom: 5px;
-    transition: background 0.14s, border-color 0.14s;
-  }
+  #f-mobile { display: none; height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 500 0.82rem/1 var(--font-sans); backdrop-filter: blur(14px); outline: none; pointer-events: auto; }
+  #routes-menu { position: absolute; top: calc(56px + var(--safe-top)); right: calc(14px + var(--safe-right)); width: 310px; max-width: calc(100vw - 28px); z-index: 42; padding: 10px; border-radius: 16px; background: var(--surface-strong); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border-strong); box-shadow: var(--shadow); }
+  .menu-title { margin: 2px 6px 8px; font: 600 0.72rem/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+  .route-option { width: 100%; display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border: 1px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--text); text-align: left; cursor: pointer; margin-bottom: 5px; transition: background 0.14s, border-color 0.14s; }
   .route-option:last-child { margin-bottom: 0; }
   .route-option:hover { background: rgba(255, 212, 121, 0.12); border-color: rgba(255, 212, 121, 0.34); }
   .route-option.active { background: rgba(255, 212, 121, 0.16); border-color: rgba(255, 212, 121, 0.5); }
@@ -425,485 +97,140 @@
   .route-opt-name { font: 600 0.92rem/1.2 var(--font-serif); color: var(--gold); }
   .route-opt-count { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
   .route-opt-desc { font-size: 0.76rem; color: var(--text-muted); line-height: 1.35; }
-
-  /* ── Active Route Bar (bottom-center) ── */
-  #route-bar {
-    position: absolute;
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%);
-    z-index: 24;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px 6px 14px;
-    border-radius: 999px;
-    background: var(--surface-strong);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 212, 121, 0.42);
-    box-shadow: var(--shadow);
-    max-width: calc(100% - 28px);
-    transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  body.panel-open #route-bar {
-    left: calc((100% - var(--panel-w)) / 2);
-    max-width: calc(100% - var(--panel-w) - 140px);
-  }
-  .rb-info {
-    display: flex; flex-direction: column;
-    min-width: 0; padding-right: 4px;
-  }
+  #route-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 24; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px; border-radius: 999px; background: var(--surface-strong); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 212, 121, 0.42); box-shadow: var(--shadow); max-width: calc(100% - 28px); transition: left 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  body.panel-open #route-bar { left: calc((100% - var(--panel-w)) / 2); max-width: calc(100% - var(--panel-w) - 140px); }
+  .rb-info { display: flex; flex-direction: column; min-width: 0; padding-right: 4px; }
   .rb-name { font: 600 0.82rem/1.15 var(--font-serif); color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rb-step { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
-  .rb-btn {
-    width: 30px; height: 30px;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text);
-    display: grid; place-items: center;
-    cursor: pointer; padding: 0; font-size: 0.95rem;
-    flex: 0 0 auto;
-    transition: background 0.14s, color 0.14s;
-  }
+  .rb-btn { width: 30px; height: 30px; border: 1px solid var(--border); border-radius: 50%; background: rgba(255, 255, 255, 0.06); color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 0.95rem; flex: 0 0 auto; transition: background 0.14s, color 0.14s; }
   .rb-btn:hover:not(:disabled) { background: rgba(255, 212, 121, 0.2); color: var(--gold); }
   .rb-btn:disabled { opacity: 0.32; cursor: default; }
-
-  /* ── Bottom-Left Interactive Legend ── */
-  .legend-wrap {
-    position: absolute;
-    left: calc(14px + var(--safe-left));
-    bottom: 14px;
-    z-index: 15;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    transition: bottom 0.2s, opacity 0.2s;
-  }
+  .legend-wrap { position: absolute; left: calc(14px + var(--safe-left)); bottom: 14px; z-index: 15; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; transition: bottom 0.2s, opacity 0.2s; }
   body.timeline-mode .legend-wrap { bottom: 64px; }
   body.route-active .legend-wrap { bottom: 68px; }
-  #legend-toggle {
-    display: none;
-    align-items: center; gap: 6px;
-    height: 35px; padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    color: var(--text);
-    font: 500 0.8rem/1 var(--font-sans);
-    cursor: pointer;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  }
-  .legend {
-    padding: 9px 12px;
-    border-radius: 14px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
-    max-width: 330px;
-  }
+  #legend-toggle { display: none; align-items: center; gap: 6px; height: 35px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(14px); color: var(--text); font: 500 0.8rem/1 var(--font-sans); cursor: pointer; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); }
+  .legend { padding: 9px 12px; border-radius: 14px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32); max-width: 330px; }
   .legend-title { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); margin: 0 0 6px; }
   .legend-edges { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
-  .edge-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 9px; border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text); font: 500 0.74rem/1 var(--font-sans);
-    cursor: pointer;
-    transition: opacity 0.18s, background 0.18s;
-  }
+  .edge-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: var(--text); font: 500 0.74rem/1 var(--font-sans); cursor: pointer; transition: opacity 0.18s, background 0.18s; }
   .edge-pill:hover { background: rgba(255, 255, 255, 0.1); }
   .edge-pill.off { opacity: 0.35; text-decoration: line-through; }
   .edge-line { width: 13px; height: 2.5px; border-radius: 2px; flex: 0 0 auto; }
   .legend-hint { font-size: 0.71rem; color: var(--text-muted); line-height: 1.35; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 6px; }
-
-  /* ── Timeline Era Bar ── */
-  #era-bar {
-    position: absolute;
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%);
-    z-index: 16;
-    display: flex; align-items: center; gap: 4px;
-    padding: 4px; border-radius: 999px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
-    max-width: calc(100% - 140px);
-    overflow-x: auto; scrollbar-width: none;
-  }
+  #era-bar { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 16; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38); max-width: calc(100% - 140px); overflow-x: auto; scrollbar-width: none; }
   #era-bar::-webkit-scrollbar { display: none; }
-  body.panel-open #era-bar {
-    left: calc((100% - var(--panel-w)) / 2);
-    max-width: calc(100% - var(--panel-w) - 160px);
-  }
-  @media (max-width: 1120px) {
-    body.timeline-mode.panel-open .legend-wrap { opacity: 0; pointer-events: none; }
-  }
-  .era-btn {
-    border: 0; border-radius: 999px;
-    padding: 6px 11px;
-    background: transparent; color: var(--text-muted);
-    font: 500 0.77rem/1 var(--font-sans);
-    cursor: pointer; white-space: nowrap;
-    transition: background 0.16s, color 0.16s;
-  }
+  body.panel-open #era-bar { left: calc((100% - var(--panel-w)) / 2); max-width: calc(100% - var(--panel-w) - 160px); }
+  @media (max-width: 1120px) { body.timeline-mode.panel-open .legend-wrap { opacity: 0; pointer-events: none; } }
+  .era-btn { border: 0; border-radius: 999px; padding: 6px 11px; background: transparent; color: var(--text-muted); font: 500 0.77rem/1 var(--font-sans); cursor: pointer; white-space: nowrap; transition: background 0.16s, color 0.16s; }
   .era-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
   .era-btn.active { background: rgba(255, 212, 121, 0.18); color: var(--gold); }
-
-  /* ── Bottom-Right Floating Controls ── */
-  .controls {
-    position: absolute;
-    right: calc(14px + var(--safe-right));
-    bottom: 14px;
-    z-index: 16;
-    display: flex; flex-direction: column; gap: 6px;
-    transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .controls { position: absolute; right: calc(14px + var(--safe-right)); bottom: 14px; z-index: 16; display: flex; flex-direction: column; gap: 6px; transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   body.panel-open .controls { right: calc(var(--panel-w) + 26px); }
-  .ctrl-group {
-    display: flex; flex-direction: column;
-    border-radius: 14px;
-    background: var(--surface);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid var(--border);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32);
-    overflow: hidden;
-  }
-  .ctrl-btn {
-    width: 38px; height: 35px;
-    border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-    background: transparent; color: var(--text);
-    display: grid; place-items: center;
-    cursor: pointer; padding: 0;
-    transition: background 0.15s, color 0.15s;
-  }
+  .ctrl-group { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32); overflow: hidden; }
+  .ctrl-btn { width: 38px; height: 35px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; padding: 0; transition: background 0.15s, color 0.15s; }
   .ctrl-btn:last-child { border-bottom: 0; }
   .ctrl-btn:hover { background: rgba(255, 255, 255, 0.1); color: var(--gold); }
   .ctrl-btn.active { color: var(--gold); background: rgba(255, 212, 121, 0.12); }
-
-  /* ── Hover Tooltip ── */
-  #tip {
-    position: absolute;
-    z-index: 25;
-    pointer-events: none;
-    padding: 7px 11px;
-    border-radius: 10px;
-    background: rgba(9, 16, 40, 0.92);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border-strong);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-    transform: translate(-50%, -130%);
-    max-width: 240px;
-  }
+  #tip { position: absolute; z-index: 25; pointer-events: none; padding: 7px 11px; border-radius: 10px; background: rgba(9, 16, 40, 0.92); backdrop-filter: blur(12px); border: 1px solid var(--border-strong); box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45); transform: translate(-50%, -130%); max-width: 240px; }
   #tip-title { display: flex; align-items: center; gap: 6px; font: 600 0.88rem/1.2 var(--font-serif); }
   #tip-sub { margin-top: 2px; font-size: 0.72rem; color: var(--text-muted); }
-
-  /* ── Side Panel (shared look for Detail Card & Quiz!) ── */
-  .side-panel {
-    position: absolute;
-    top: calc(96px + var(--safe-top));
-    right: calc(14px + var(--safe-right));
-    bottom: 14px;
-    width: var(--panel-w);
-    max-width: calc(100% - 28px);
-    z-index: 30;
-    display: flex;
-    flex-direction: column;
-    background: rgba(10, 18, 44, 0.90);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid var(--border-strong);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    transform: translateX(0);
-    opacity: 1;
-    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  }
-  .side-panel.closed {
-    transform: translateX(30px);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .card-head {
-    padding: 13px 16px 11px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex; flex-direction: column; gap: 8px;
-    flex: 0 0 auto;
-  }
+  .side-panel { position: absolute; top: calc(96px + var(--safe-top)); right: calc(14px + var(--safe-right)); bottom: 14px; width: var(--panel-w); max-width: calc(100% - 28px); z-index: 30; display: flex; flex-direction: column; background: rgba(10, 18, 44, 0.90); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid var(--border-strong); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; transform: translateX(0); opacity: 1; transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease; }
+  .side-panel.closed { transform: translateX(30px); opacity: 0; pointer-events: none; }
+  .card-head { padding: 13px 16px 11px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
   .card-top-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .card-badges { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .cat-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 3px 9px; border-radius: 999px;
-    font-size: 0.73rem; font-weight: 600;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    background: rgba(255, 255, 255, 0.05);
-  }
-  .icon-btn {
-    width: 30px; height: 30px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text-muted);
-    display: grid; place-items: center;
-    cursor: pointer; padding: 0; font-size: 1rem;
-    transition: background 0.15s, color 0.15s;
-  }
+  .cat-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.05); }
+  .icon-btn { width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--text-muted); display: grid; place-items: center; cursor: pointer; padding: 0; font-size: 1rem; transition: background 0.15s, color 0.15s; }
   .icon-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); }
-
-  .side-panel h2 {
-    margin: 0;
-    font: 600 1.4rem/1.2 var(--font-serif);
-    color: var(--text);
-  }
-
-  .card-body {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    padding: 14px 16px 20px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(160, 180, 230, 0.28) transparent;
-  }
+  .side-panel h2 { margin: 0; font: 600 1.4rem/1.2 var(--font-serif); color: var(--text); }
+  .card-body { flex: 1 1 auto; overflow-y: auto; padding: 14px 16px 20px; scrollbar-width: thin; scrollbar-color: rgba(160, 180, 230, 0.28) transparent; }
   .card-lead { margin: 0 0 12px; color: #e4eafb; font: 0.97rem/1.6 var(--font-serif); }
   .card-section { margin-top: 15px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
   .card-section h3 { margin: 0 0 8px; font: 600 0.71rem/1.2 var(--font-sans); text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); }
   .card-section p { margin: 0 0 10px; color: #d6dff7; font: 0.92rem/1.6 var(--font-serif); }
   .card-section p:last-child { margin-bottom: 0; }
-
   .card-quick-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  .action-pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 6px 11px; border-radius: 999px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text); font: 500 0.77rem/1 var(--font-sans);
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s, color 0.15s;
-  }
+  .action-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.05); color: var(--text); font: 500 0.77rem/1 var(--font-sans); cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
   .action-pill:hover { background: rgba(255, 212, 121, 0.14); border-color: rgba(255, 212, 121, 0.45); color: var(--gold); }
-
   .refs { display: flex; flex-direction: column; gap: 5px; }
-  .ref-link {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 8px 11px; border-radius: 10px;
-    background: rgba(255, 212, 121, 0.07);
-    border: 1px solid rgba(255, 212, 121, 0.18);
-    color: var(--gold); text-decoration: none;
-    font: 500 0.87rem/1.2 var(--font-sans);
-    transition: background 0.15s, transform 0.12s;
-  }
+  .ref-link { display: flex; align-items: center; justify-content: space-between; padding: 8px 11px; border-radius: 10px; background: rgba(255, 212, 121, 0.07); border: 1px solid rgba(255, 212, 121, 0.18); color: var(--gold); text-decoration: none; font: 500 0.87rem/1.2 var(--font-sans); transition: background 0.15s, transform 0.12s; }
   .ref-link:hover { background: rgba(255, 212, 121, 0.15); transform: translateX(2px); }
   .ref-meta { font-size: 0.71rem; color: rgba(255, 212, 121, 0.74); }
-
   .rel-group { margin-bottom: 10px; }
   .rel-group:last-child { margin-bottom: 0; }
   .rel-group-label { display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: var(--text-muted); margin-bottom: 6px; }
   .rel-list { display: flex; flex-wrap: wrap; gap: 6px; }
-  .rel-btn {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 5px 10px; border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.13);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text); font: 500 0.8rem/1.2 var(--font-sans);
-    cursor: pointer; transition: background 0.14s, transform 0.12s;
-  }
+  .rel-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(255, 255, 255, 0.05); color: var(--text); font: 500 0.8rem/1.2 var(--font-sans); cursor: pointer; transition: background 0.14s, transform 0.12s; }
   .rel-btn:hover { background: rgba(255, 255, 255, 0.13); transform: translateY(-1px); }
   .rel-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto; }
-
-  /* ── Quiz Styles ── */
   .quiz-modes { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
-  .quiz-mode-btn {
-    width: 100%;
-    padding: 12px 14px;
-    border-radius: 13px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    text-align: left;
-    cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
-  }
+  .quiz-mode-btn { width: 100%; padding: 12px 14px; border-radius: 13px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--text); text-align: left; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
   .quiz-mode-btn:hover { background: rgba(255, 212, 121, 0.12); border-color: rgba(255, 212, 121, 0.45); }
-  .quiz-mode-title { display: block; font: 600 0.96rem/1.2 var(--font-serif); color: var(--gold); }
+  .quiz-mode-title { display: block; font:600 0.96rem/1.2 var(--font-serif); color: var(--gold); }
   .quiz-mode-sub { display: block; font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
-  .quiz-best {
-    margin-top: 14px;
-    padding: 9px 12px;
-    border-radius: 11px;
-    background: rgba(255, 212, 121, 0.08);
-    border: 1px solid rgba(255, 212, 121, 0.22);
-    font-size: 0.82rem;
-    color: var(--gold);
-    display: flex; align-items: center; justify-content: space-between;
-  }
+  .quiz-best { margin-top: 14px; padding: 9px 12px; border-radius: 11px; background: rgba(255, 212, 121, 0.08); border: 1px solid rgba(255, 212, 121, 0.22); font-size: 0.82rem; color: var(--gold); display: flex; align-items: center; justify-content: space-between; }
   .quiz-progress { display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; }
   .quiz-bar { height: 4px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 14px; }
   .quiz-bar > span { display: block; height: 100%; background: var(--gold); transition: width 0.25s ease; }
-  .quiz-clue {
-    padding: 13px 14px;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid var(--border);
-    font: 0.98rem/1.55 var(--font-serif);
-    color: #eef2fc;
-    margin-bottom: 12px;
-  }
+  .quiz-clue { padding: 13px 14px; border-radius: 13px; background: rgba(255, 255, 255, 0.045); border: 1px solid var(--border); font: 0.98rem/1.55 var(--font-serif); color: #eef2fc; margin-bottom: 12px; }
   .quiz-clue small { display: block; margin-top: 6px; font: 500 0.75rem/1.2 var(--font-sans); color: var(--gold); }
   .quiz-choices { display: flex; flex-direction: column; gap: 7px; }
-  .quiz-choice {
-    width: 100%;
-    padding: 10px 12px;
-    border-radius: 11px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    text-align: left;
-    font: 500 0.9rem/1.25 var(--font-sans);
-    cursor: pointer;
-    display: flex; align-items: center; gap: 9px;
-    transition: background 0.14s, border-color 0.14s;
-  }
+  .quiz-choice { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); color: var(--text); text-align: left; font: 500 0.9rem/1.25 var(--font-sans); cursor: pointer; display: flex; align-items: center; gap: 9px; transition: background 0.14s, border-color 0.14s; }
   .quiz-choice:hover:not(:disabled) { background: rgba(255, 255, 255, 0.11); border-color: var(--border-strong); }
   .quiz-choice:disabled { cursor: default; }
-  .quiz-choice .qnum {
-    width: 22px; height: 22px; border-radius: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    display: grid; place-items: center;
-    font-size: 0.75rem; color: var(--text-muted); flex: 0 0 auto;
-  }
+  .quiz-choice .qnum { width: 22px; height: 22px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); display: grid; place-items: center; font-size: 0.75rem; color: var(--text-muted); flex: 0 0 auto; }
   .quiz-choice.correct { background: rgba(91, 224, 181, 0.16); border-color: var(--ok); color: #eafff7; }
   .quiz-choice.wrong { background: rgba(255, 142, 142, 0.16); border-color: var(--bad); color: #ffeded; }
-  .quiz-feedback {
-    margin-top: 12px;
-    padding: 11px 12px;
-    border-radius: 11px;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-  }
+  .quiz-feedback { margin-top: 12px; padding: 11px 12px; border-radius: 11px; font-size: 0.85rem; line-height: 1.45; border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04); }
   .quiz-feedback.ok { border-color: rgba(91, 224, 181, 0.45); color: #d5f9ec; }
   .quiz-feedback.bad { border-color: rgba(255, 142, 142, 0.45); color: #ffdede; }
-  .quiz-primary-btn {
-    margin-top: 12px;
-    width: 100%;
-    padding: 10px 14px;
-    border: 0; border-radius: 999px;
-    background: var(--gold); color: #0b1229;
-    font: 600 0.9rem/1 var(--font-sans);
-    cursor: pointer;
-    transition: transform 0.12s, opacity 0.15s;
-  }
+  .quiz-primary-btn { margin-top: 12px; width: 100%; padding: 10px 14px; border: 0; border-radius: 999px; background: var(--gold); color: #0b1229; font: 600 0.9rem/1 var(--font-sans); cursor: pointer; transition: transform 0.12s, opacity 0.15s; }
   .quiz-primary-btn:hover { opacity: 0.92; transform: translateY(-1px); }
   .quiz-score-big { text-align: center; padding: 14px 0 8px; }
   .quiz-score-big strong { display: block; font: 700 2.6rem/1 var(--font-serif); color: var(--gold); }
   .quiz-score-big span { display: block; margin-top: 6px; font-size: 0.9rem; color: var(--text-muted); }
-
-  /* ── Toast Pill ── */
-  #toast {
-    position: absolute;
-    left: 50%;
-    top: calc(100px + var(--safe-top));
-    transform: translateX(-50%);
-    z-index: 22;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(12, 22, 54, 0.88);
-    backdrop-filter: blur(12px);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    pointer-events: none;
-    white-space: nowrap;
-    max-width: calc(100% - 28px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: opacity 0.3s ease;
-  }
+  #toast { position: absolute; left: 50%; top: calc(100px + var(--safe-top)); transform: translateX(-50%); z-index: 22; padding: 7px 14px; border-radius: 999px; background: rgba(12, 22, 54, 0.88); backdrop-filter: blur(12px); border: 1px solid var(--border); color: var(--text-muted); font-size: 0.8rem; pointer-events: none; white-space: nowrap; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis; transition: opacity 0.3s ease; }
   #toast strong { color: var(--gold); font-weight: 600; }
   #toast.hide { opacity: 0; }
-
-  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
-    outline: 2px solid var(--gold);
-    outline-offset: 2px;
-  }
+  button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   [hidden] { display: none !important; }
-
-  /* ── Responsive ── */
-  @media (max-width: 1080px) {
-    #q { width: 175px; }
-    #q:focus { width: 205px; }
-    .tool-btn span { display: none; }
-    .tool-btn { padding: 0 11px; }
-  }
-
-  @media (max-width: 820px) {
-    .filters { display: none; }
-    #f-mobile { display: block; }
-  }
-
+  @media (max-width: 1080px) { #q { width: 175px; } #q:focus { width: 205px; } .tool-btn span { display: none; } .tool-btn { padding: 0 11px; } }
+  @media (max-width: 820px) { .filters { display: none; } #f-mobile { display: block; } }
   @media (max-width: 699px) {
     header.topbar { padding: calc(9px + var(--safe-top)) calc(10px + var(--safe-right)) 0 calc(10px + var(--safe-left)); gap: 6px; }
     .brand-row { width: 100%; justify-content: space-between; }
     .brand { padding: 6px 10px 6px 8px; }
     h1 { font-size: 0.94rem; }
     .view-btn { padding: 0 9px; font-size: 0.77rem; height: 27px; }
-
     .top-row { gap: 6px; }
     .search-wrap { flex: 1 1 auto; min-width: 0; }
     #q, #q:focus { width: 100%; height: 35px; font-size: 0.85rem; }
     .tool-actions { margin-left: 0; }
     .tool-btn { height: 35px; padding: 0 10px; }
-
     .sub-row { gap: 6px; }
     #f-mobile { height: 32px; font-size: 0.78rem; }
-
     .legend-wrap { left: 10px; bottom: 10px; }
     body.timeline-mode .legend-wrap { bottom: 56px; }
     body.route-active .legend-wrap { bottom: 64px; }
     #legend-toggle { display: inline-flex; }
     .legend { display: none; }
     .legend.open { display: block; max-width: calc(100vw - 74px); }
-
     .controls { right: 10px; bottom: 10px; }
     body.timeline-mode .controls { bottom: 56px; }
     body.route-active .controls { bottom: 64px; }
     body.panel-open .controls { right: 10px; bottom: calc(50% + 12px); }
     body.panel-open .legend-wrap, body.panel-open #era-bar { opacity: 0; pointer-events: none; }
-
     #era-bar { bottom: 10px; max-width: calc(100% - 20px); }
     body.panel-open #era-bar { left: 50%; max-width: calc(100% - 20px); }
-
     #route-bar { bottom: 10px; max-width: calc(100% - 20px); padding: 5px 6px 5px 12px; }
     body.panel-open #route-bar { left: 50%; bottom: calc(50% + 10px); max-width: calc(100% - 70px); }
-
-    .side-panel {
-      top: auto;
-      left: 8px; right: 8px; bottom: 8px;
-      width: auto; max-width: none;
-      max-height: 49%;
-      transform: translateY(0);
-    }
+    .side-panel { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-width: none; max-height: 49%; transform: translateY(0); }
     .side-panel.closed { transform: translateY(30px); opacity: 0; }
     .side-panel h2 { font-size: 1.2rem; }
-
     #toast { top: calc(130px + var(--safe-top)); font-size: 0.74rem; padding: 6px 11px; }
     footer#site-credit .credit-note { display: none; }
     footer#site-credit { justify-content: center; }
   }
-
   @media print { body { display: none; } }
 </style>
 </head>
@@ -965,7 +292,6 @@
   </header>
 
   <div id="routes-menu" hidden aria-label="Избери тематичен маршрут"></div>
-
   <div id="toast" role="status" aria-live="polite"></div>
 
   <div class="legend-wrap">
@@ -1000,6 +326,9 @@
       <button id="btn-reset" class="ctrl-btn" title="Нулирай изгледа" aria-label="Нулирай изгледа">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
       </button>
+      <button id="btn-tour" class="ctrl-btn" title="Автоматична обиколка" aria-label="Автоматична обиколка">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
     </div>
     <div class="ctrl-group">
       <button id="btn-spin" class="ctrl-btn active" title="Пауза / пусни въртенето (Интервал)" aria-label="Пауза или пускане на въртенето"></button>
@@ -1014,7 +343,6 @@
     <div id="tip-sub"></div>
   </div>
 
-  <!-- Detail Card Side Panel -->
   <aside id="card" class="side-panel closed" aria-label="Подробности за избраната звезда">
     <div class="card-head">
       <div class="card-top-actions">
@@ -1031,7 +359,6 @@
     <div id="card-body" class="card-body selectable"></div>
   </aside>
 
-  <!-- Quiz Side Panel -->
   <aside id="quiz-panel" class="side-panel closed" aria-label="Библейска викторина">
     <div class="card-head">
       <div class="card-top-actions">
@@ -1044,14 +371,10 @@
   </aside>
 </div>
 
-<!-- Outer discreet watermark/attribution bar strictly OUTSIDE the star map -->
 <footer id="site-credit">
   <span class="credit-brand">© Библейско небе - Веселин</span>
   <span class="credit-note">Само за четене и споделяне · Препратки към BibleGateway (BPB)</span>
-</footer>
-
-<script>
-// Deter casual copying/printing outside input fields (real edit protection comes from hosting under your own account)
+</footer><script>
 for (const ev of ['contextmenu', 'copy', 'cut', 'dragstart']) {
   document.addEventListener(ev, e => {
     if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -1059,7 +382,7 @@ for (const ev of ['contextmenu', 'copy', 'cut', 'dragstart']) {
   });
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'F12' || (e.ctrlKey || e.metaKey) && ['s', 'u', 'p'].includes(e.key.toLowerCase())) {
+  if (e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['s','u','p'].includes(e.key.toLowerCase()))) {
     e.preventDefault();
   }
 });
@@ -1069,7 +392,6 @@ document.addEventListener('keydown', e => {
 (() => {
   'use strict';
 
-  /* ── Dataset: 140 stars (original 103 + 37 new people, places, parables, journeys & themes) ── */
   const RAW_NODES = `Адам|0|Първият човек.|Битие 2|Едем
 Ной|0|Построява ковчега.|Битие 6–9|Потопът,Завет
 Авраам|0|Праотец, призован да тръгне към нова земя.|Битие 12|Ханаан,Вяра,Завет
@@ -1086,7 +408,7 @@ document.addEventListener('keydown', e => {
 Даниил|0|Остава верен във Вавилон.|Даниил 6|Вавилон,Молитва
 Мария|0|Майката на Исус.|Лука 1|Рождество,Вяра
 Йоан Кръстител|0|Подготвя пътя за Исус.|Матей 3|Кръщение
-Исус|0|Централната личност на Новия завет.|Евангелията|Давид,Рождество,Кръщение,Разпятие,Възкресение,Галилея,Любов
+Исус|0|Централната личност на Новия завет.|Евангелията|Давид,Рождество,Кръщение,Разпятие,Възкресение,Галилея,Любов,Бог Отец,Бог Син,Бог Свети Дух
 Петър|0|Рибар и апостол.|Матей 16|Исус,Галилея,Прошка
 Павел|0|Апостол и автор на послания.|Деяния 9|Дамаск,Рим,Благодат
 Едем|1|Градината от началото.|Битие 2|
@@ -1105,13 +427,13 @@ document.addEventListener('keydown', e => {
 Кръщение|2|Исус е кръстен в Йордан.|Матей 3|
 Разпятие|2|Смъртта на Исус на кръста.|Йоан 19|Йерусалим
 Възкресение|2|Исус възкръсва.|Лука 24|Надежда
-Петдесетница|2|Слиза Светият Дух.|Деяния 2|Петър,Йерусалим
+Петдесетница|2|Слиза Светият Дух.|Деяния 2|Петър,Йерусалим,Бог Свети Дух
 Завет|3|Обвързващото обещание между Бог и хората.|Битие 17|
 Закон|3|Заповедите, дадени на Синай.|Изход 20|Синай
 Вяра|3|Доверие в невидимото.|Евреи 11|
-Молитва|3|Разговорът с Бога.|Матей 6|Исус
+Молитва|3|Разговорът с Бога.|Матей 6|Исус,Бог Отец
 Прошка|3|Освобождаване от вината.|Матей 18|
-Любов|3|Най-голямата заповед.|Матей 22|Закон
+Любов|3|Най-голямата заповед.|Матей 22|Закон,Бог Отец,Бог Син,Бог Свети Дух
 Благодат|3|Незаслужен дар.|Ефесяни 2|Вяра
 Надежда|3|Очакване на доброто обещано.|Римляни 8|
 Ева|0|Първата жена.|Битие 3|Адам,Едем
@@ -1149,7 +471,7 @@ document.addEventListener('keydown', e => {
 Витания|1|Селище близо до Йерусалим.|Йоан 11|
 Йордан|1|Реката на кръщението.|Матей 3|Кръщение
 Скиния|1|Преносимото светилище.|Изход 25–27|Синай
-Сътворение|2|Бог създава света.|Битие 1|Адам,Едем
+Сътворение|2|Бог създава света.|Битие 1|Адам,Едем,Бог Отец,Бог Син,Бог Свети Дух
 Вавилонската кула|2|Езиците се разделят.|Битие 11|
 Десетте заповеди|2|Дадени на Моисей.|Изход 20|Моисей,Синай,Закон
 Проповедта на планината|2|Най-известното поучение на Исус.|Матей 5–7|Исус,Любов,Молитва
@@ -1159,7 +481,7 @@ document.addEventListener('keydown', e => {
 Покаяние|3|Обръщане към Бога.|Лука 15|Прошка
 Милосърдие|3|Грижа за нуждаещия се.|Лука 10|Любов
 Смирение|3|Без горделивост.|Филипяни 2|Исус
-Спасение|3|Избавлението, дарено от Бога.|Йоан 3|Благодат,Вяра
+Спасение|3|Избавлението, дарено от Бога.|Йоан 3|Благодат,Вяра,Бог Син
 Ревека|0|Жената на Исаак.|Битие 24|Исаак,Яков
 Лия|0|Жена на Яков.|Битие 29|Яков
 Рахил|0|Жена на Яков, майка на Йосиф.|Битие 29|Яков,Йосиф
@@ -1173,17 +495,17 @@ document.addEventListener('keydown', e => {
 Жертвата на Исаак|2|Изпитанието на Авраамовата вяра.|Битие 22|Авраам,Исаак,Вяра
 Падането на Йерихон|2|Стените на града падат.|Иисус Навин 6|Йерихон,Исус Навин
 Изгнанието|2|Народът е отведен във Вавилон.|4 Царства 25|Вавилон,Йеремия,Йезекиил
-Мелхиседек|0|Цар на Салим и свещеник на Всевишния Бог.|Битие 14|Авраам,Йерусалим,Завет
+Мелхиседек|0|Цар на Салим и свещеник на Всевишния Бог.|Битие 14|Авраам,Йерусалим,Завет,Бог Син
 Агар|0|Майката на Измаил, чута от Бога в пустинята.|Битие 16|Авраам,Сара,Измаил
 Измаил|0|Първородният син на Авраам.|Битие 21|Авраам,Агар
 Исав|0|Братът близнак на Яков.|Битие 25|Исаак,Ревека,Яков,Прошка
 Девора|0|Пророчица и съдия на Израил.|Съдии 4|Мъдрост
 Анна|0|Майката на Самуил, молила се с вяра.|1 Царства 1|Самуил,Молитва
-Натан|0|Пророк, изобличил Давид и предал обещанието.|2 Царства 12|Давид,Покаяние,Завет
+Натан|0|Пророк, изобличил Давид и предал обещанието.|2 Царства 12|Давид,Покаяние,Завет,Бог Син
 Езекия|0|Благочестив цар на Юдея.|4 Царства 18|Йерусалим,Исаия,Молитва
 Осия|0|Пророк на Божията вярна любов.|Осия 11|Любов,Покаяние
 Амос|0|Пастир и пророк на справедливостта.|Амос 5|Закон
-Михей|0|Пророк, посочил Витлеем за родно място на Месията.|Михей 5|Витлеем,Рождество
+Михей|0|Пророк, посочил Витлеем за родно място на Месията.|Михей 5|Витлеем,Рождество,Бог Син
 Малахия|0|Последният пророк на Стария завет.|Малахия 3|Йоан Кръстител
 Ездра|0|Книжник, върнал народа към Закона.|Ездра 7|Йерусалим,Неемия,Закон
 Андрей|0|Първозваният апостол, брат на Петър.|Йоан 1|Петър,Исус,Галилея
@@ -1209,7 +531,32 @@ document.addEventListener('keydown', e => {
 Блудният син|2|Притча за бащината прошка.|Лука 15|Исус,Прошка,Покаяние
 Откровение|2|Видението за победата на Бога и новото небе.|Откровение 21|Патмос,Йоан,Надежда
 Мир|3|Вътрешно спокойствие и помирение с Бога.|Йоан 14|Исус,Надежда
-Истина|3|Светлината, която освобождава.|Йоан 8|Исус,Мъдрост`;
+Истина|3|Светлината, която освобождава.|Йоан 8|Исус,Мъдрост
+Бог Отец|0|Отец, от Когото е всичко, източникът на живота и благословението.|Матей 6:9|Сътворение,Исус,Любов,Молитва
+Бог Син|0|Словото стана плът, Единородният Син, чрез Когото е създадено всичко.|Йоан 1:1–5|Сътворение,Исус,Спасение,Любов
+Бог Свети Дух|0|Духът на истината, Който дава живот, води и утешава.|Битие 1:2|Сътворение,Петдесетница,Любов
+Кръщение на Исус|2|Исус е кръстен от Йоан в Йордан.|Матей 3:13–17|Исус,Йоан Кръстител,Йордан,Бог Свети Дух
+Изкушението на Исус|2|Исус е изкушаван в пустинята и побеждава.|Матей 4:1–11|Исус,Бог Свети Дух
+Нагорната проповед|2|Исус учи народа на планината.|Матей 5–7|Исус,Проповедта на планината,Любов
+Изцелението на паралитика|2|Исус изцелява парализиран и прощава греховете му.|Марк 2:1–12|Исус,Прошка
+Умножението на хлябовете|2|Исус нахранва пет хиляди души.|Йоан 6:1–15|Исус,Вяра
+Ходенето по водата|2|Исус ходи по езерото.|Матей 14:22–33|Исус,Петър,Вяра
+Възкресението на Лазар|2|Исус възкресява Лазар от мъртвите.|Йоан 11:1–44|Исус,Лазар,Марта,Витания
+Влизането в Йерусалим|2|Исус влиза в града на осле.|Матей 21:1–11|Исус,Йерусалим
+Изгонването на търговците|2|Исус изгонва търговците от храма.|Йоан 2:13–22|Исус,Йерусалим
+Тайната вечеря|2|Последната вечеря с учениците.|Лука 22:14–20|Исус,Йерусалим,Юда Искариотски
+Арестуването на Исус|2|Исус е предаден и арестуван в Гетсимания.|Матей 26:47–56|Исус,Гетсимания,Юда Искариотски
+Съдът пред Пилат|2|Исус е изправен пред Пилат Понтийски.|Йоан 18:28–19:16|Исус,Йерусалим
+Разпятието|2|Исус е разпнат на Голгота.|Йоан 19:17–30|Исус,Голгота,Разпятие
+Погребението на Исус|2|Исус е погребан в гробница.|Йоан 19:38–42|Исус,Йосиф от Ариматея
+Възкресението на Исус|2|Исус възкръсва от мъртвите.|Лука 24:1–12|Исус,Възкресение,Мария Магдалина
+Явяването на Емаус|2|Исус се явява на двама ученици по пътя за Емаус.|Лука 24:13–35|Исус,Емаус,Възкресение
+Възнесението на Исус|2|Исус се възнася на небето.|Деяния 1:6–11|Исус,Възнесение
+Слизането на Светия Дух|2|Светият Дух слиза върху учениците на Петдесетница.|Деяния 2:1–13|Петдесетница,Бог Свети Дух,Петър
+Обръщането на Павел|2|Савел се обръща по пътя за Дамаск.|Деяния 9:1–19|Павел,Дамаск,Исус
+Първият събор в Йерусалим|2|Апостолите и старейшините решават въпроса с езичниците.|Деяния 15:1–35|Павел,Петър,Йерусалим
+Затворът във Филипи|2|Павел и Сила са хвърлени в затвора и чудото става.|Деяния 16:16–40|Павел,Сила,Вяра
+Корабокрушението на Павел|2|Павел претърпява корабокрушение по пътя за Рим.|Деяния 27:13–44|Павел,Рим,Вяра`;
 
   const BOOKS = Object.fromEntries(
     'Битие=Genesis;Изход=Exodus;Левит=Leviticus;Числа=Numbers;Второзаконие=Deuteronomy;Иисус Навин=Joshua;Съдии=Judges;Рут=Ruth;1 Царства=1 Samuel;2 Царства=2 Samuel;3 Царства=1 Kings;4 Царства=2 Kings;Ездра=Ezra;Неемия=Nehemiah;Естир=Esther;Йов=Job;Псалми=Psalms;Притчи=Proverbs;Еклисиаст=Ecclesiastes;Исаия=Isaiah;Йеремия=Jeremiah;Йезекиил=Ezekiel;Даниил=Daniel;Осия=Hosea;Амос=Amos;Йона=Jonah;Михей=Micah;Малахия=Malachi;Матей=Matthew;Марк=Mark;Лука=Luke;Йоан=John;Деяния=Acts;Римляни=Romans;1 Коринтяни=1 Corinthians;Галатяни=Galatians;Ефесяни=Ephesians;Филипяни=Philippians;2 Тимотей=2 Timothy;Евреи=Hebrews;Яков=James;1 Петър=1 Peter;1 Йоан=1 John;Откровение=Revelation'
@@ -1217,37 +564,21 @@ document.addEventListener('keydown', e => {
   );
 
   const EXTRA_REFS = {
-    'Адам': 'Битие 3;Римляни 5',
-    'Ной': 'Евреи 11',
-    'Авраам': 'Битие 15;Битие 22;Римляни 4',
-    'Яков': 'Битие 28',
-    'Моисей': 'Изход 14;Изход 20',
-    'Давид': '1 Царства 17;2 Царства 7',
-    'Соломон': '3 Царства 3',
-    'Илия': '3 Царства 19;4 Царства 2',
-    'Исаия': 'Исаия 6;Исаия 53',
-    'Даниил': 'Даниил 3',
-    'Мария': 'Матей 1;Йоан 2',
-    'Исус': 'Матей 5–7;Йоан 3;Лука 15',
-    'Петър': 'Лука 22;Деяния 2',
-    'Павел': 'Деяния 13;Римляни 8',
-    'Разпятие': 'Матей 27;Марк 15;Лука 23',
-    'Възкресение': 'Матей 28;Марк 16;Йоан 20',
-    'Рождество': 'Матей 1–2',
-    'Вяра': 'Римляни 4',
-    'Молитва': 'Лука 11',
-    'Прошка': 'Лука 15',
-    'Любов': 'Йоан 15',
-    'Надежда': 'Евреи 6',
-    'Йерусалим': 'Исаия 2;Деяния 2',
-    'Мелхиседек': 'Псалми 110;Евреи 7',
-    'Натан': '2 Царства 7;Псалми 51',
-    'Езекия': 'Исаия 38',
-    'Коринт': '1 Коринтяни 13',
-    'Ефес': 'Ефесяни 2',
-    'Откровение': 'Откровение 22',
-    'Мир': 'Филипяни 4',
-    'Истина': 'Йоан 14'
+    'Адам': 'Битие 3;Римляни 5', 'Ной': 'Евреи 11', 'Авраам': 'Битие 15;Битие 22;Римляни 4',
+    'Яков': 'Битие 28', 'Моисей': 'Изход 14;Изход 20', 'Давид': '1 Царства 17;2 Царства 7',
+    'Соломон': '3 Царства 3', 'Илия': '3 Царства 19;4 Царства 2', 'Исаия': 'Исаия 6;Исаия 53',
+    'Даниил': 'Даниил 3', 'Мария': 'Матей 1;Йоан 2', 'Исус': 'Матей 5–7;Йоан 3;Лука 15',
+    'Петър': 'Лука 22;Деяния 2', 'Павел': 'Деяния 13;Римляни 8',
+    'Разпятие': 'Матей 27;Марк 15;Лука 23', 'Възкресение': 'Матей 28;Марк 16;Йоан 20',
+    'Рождество': 'Матей 1–2', 'Вяра': 'Римляни 4', 'Молитва': 'Лука 11',
+    'Прошка': 'Лука 15', 'Любов': 'Йоан 15', 'Надежда': 'Евреи 6',
+    'Йерусалим': 'Исаия 2;Деяния 2', 'Мелхиседек': 'Псалми 110;Евреи 7',
+    'Натан': '2 Царства 7;Псалми 51', 'Езекия': 'Исаия 38',
+    'Коринт': '1 Коринтяни 13', 'Ефес': 'Ефесяни 2', 'Откровение': 'Откровение 22',
+    'Мир': 'Филипяни 4', 'Истина': 'Йоан 14',
+    'Бог Отец': 'Исаия 63:16;Матей 6:9;1 Коринтяни 8:6;Ефесяни 4:6',
+    'Бог Син': 'Йоан 1:1–5;Йоан 3:16;Колосяни 1:15–17;Евреи 1:1–3',
+    'Бог Свети Дух': 'Битие 1:2;Йоан 14:16–17;Деяния 2:1–4;Римляни 8:26–27'
   };
 
   const LONG_DESC = {
@@ -1256,7 +587,10 @@ document.addEventListener('keydown', e => {
     'Давид': 'Най-малкият син на Есей. От пастир става цар, побеждава Голиат, съгрешава тежко и се кае. Свързват го с много от псалмите.',
     'Исус': 'Евангелията разказват за рождението, учението, чудесата, смъртта и възкресението Му. Християните Го изповядват като Божия Син и Спасител.',
     'Павел': 'Първоначално преследва църквата. След срещата по пътя за Дамаск става апостол, пътува из империята и пише послания.',
-    'Йосиф': 'Братята му го продават в робство. В Египет се издига до управител, спасява семейството си от глад и им прощава.'
+    'Йосиф': 'Братята му го продават в робство. В Египет се издига до управител, спасява семейството си от глад и им прощава.',
+    'Бог Отец': 'Бог Отец е първото Лице на Светата Троица. Той е източникът на всичко, Творецът и любящият Баща, Който изпраща Сина и дава Духа.',
+    'Бог Син': 'Бог Син е второто Лице на Светата Троица. В началото бе Словото, Словото беше с Бога и Словото беше Бог. Чрез Него е създадено всичко и Той стана плът, за да спаси света.',
+    'Бог Свети Дух': 'Бог Свети Дух е третото Лице на Светата Троица. Той е Духът на истината, Който дава живот, води в цялата истина, утешава и дава сила.'
   };
 
   const SPECIAL_OVERVIEW = {
@@ -1276,7 +610,8 @@ document.addEventListener('keydown', e => {
 Яков|Преди срещата с Исав Яков се бори цяла нощ и получава името Израил.
 Йосиф|Продаден от братята си, Йосиф се издига в Египет и накрая се помирява с тях.
 Моисей|От горящия храст Бог изпраща Моисей да изведе народа и открива името Си.
-Рут|Рут остава вярно до свекърва си Ноемин и тръгва с нея към Витлеем.
+Рут|
+Рут остава вярно до свекърва си Ноемин и тръгва с нея към Витлеем.
 Давид|Самуил помазва най-малкия син на Есей, защото Бог гледа на сърцето. После Давид е повикан да свири на Саул и му носи облекчение.
 Соломон|Описани са строежът и устройството на храма в Йерусалим.
 Илия|На Кармил Илия се изправя срещу пророците на Ваал и Бог отговаря с огън.
@@ -1407,12 +742,34 @@ document.addEventListener('keydown', e => {
 Блудният син|Бащата тича да прегърне завърналия се син, разкривайки безусловната радост на Бога при всяко покаяние.
 Откровение|Последната книга на Библията обещава ново небе и нова земя, където Бог ще изтрие всяка сълза.
 Мир|Исус оставя на учениците Своя мир — не като света, а дълбоко доверие отвъд страха.
-Истина|„Ще познаете истината и истината ще ви направи свободни“, обещава Исус.`.split('\n').map(s => s.split('|')));
+Истина|„Ще познаете истината и истината ще ви направи свободни“, обещава Исус.
+Бог Отец|Бог Отец е първото Лице на Светата Троица. Той е източникът на всичко, Творецът и любящият Баща, Който изпраща Сина и дава Духа.
+Бог Син|Бог Син е второто Лице на Светата Троица. В началото бе Словото, Словото беше с Бога и Словото беше Бог. Чрез Него е създадено всичко и Той стана плът, за да спаси света.
+Бог Свети Дух|Бог Свети Дух е третото Лице на Светата Троица. Той е Духът на истината, Който дава живот, води в цялата истина, утешава и дава сила.
+Кръщение на Исус|Исус е кръстен от Йоан в Йордан. Небето се отваря, Духът слиза като гълъб и Отец свидетелства: „Този е Моят възлюбен Син“.
+Изкушението на Исус|След кръщението Исус пости четиридесет дни в пустинята и побеждава изкушенията с Божието слово.
+Нагорната проповед|Исус учи народа на планината: блаженствата, молитвата „Отче наш“ и учението за живота в Божието царство.
+Изцелението на паралитика|Исус изцелява парализиран, който е спуснат през покрива, и прощава греховете му.
+Умножението на хлябовете|Исус нахранва пет хиляди души с пет хляба и две риби.
+Ходенето по водата|Исус ходи по езерото към учениците, а Петър тръгва по водата, но се уплашва.
+Възкресението на Лазар|Исус възкресява Лазар от мъртвите, показвайки Своята власт над смъртта.
+Изгонването на търговците|Исус изгонва търговците от храма, защото домът Му е дом на молитва.
+Арестуването на Исус|В Гетсимания Юда предава Исус с целувка и Той е арестуван.
+Съдът пред Пилат|Исус е изправен пред Пилат Понтийски, който Го осъжда на смърт.
+Разпятието|Исус е разпнат на Голгота, където отдава живота Си за греховете на света.
+Погребението на Исус|Исус е погребан в гробница от Йосиф от Ариматея.
+Възкресението на Исус|Исус възкръсва от мъртвите на третия ден, побеждавайки смъртта.
+Явяването на Емаус|Възкръсналият Исус се явява на двама ученици по пътя за Емаус и те Го познават при разчупването на хляба.
+Възнесението на Исус|Исус се възнася на небето пред учениците и обещава да се върне.
+Слизането на Светия Дух|На Петдесетница Светият Дух слиза върху учениците и те започват да говорят на други езици.
+Обръщането на Павел|По пътя за Дамаск Савел среща възкръсналия Христос и се обръща във вярата.
+Първият събор в Йерусалим|Апостолите и старейшините решават, че езичниците не трябва да спазват целия Закон, за да се спасят.
+Затворът във Филипи|Павел и Сила са хвърлени в затвора, но пеят химни и земетресение отваря вратите.
+Корабокрушението на Павел|Павел претърпява корабокрушение по пътя за Рим, но всички на кораба се спасяват.`.split('\n').map(s => s.split('|')));
 
   const FAM_PAIRS = 'Адам-Ева,Адам-Каин,Адам-Авел,Ева-Каин,Ева-Авел,Каин-Авел,Авраам-Сара,Авраам-Исаак,Сара-Исаак,Авраам-Лот,Авраам-Агар,Авраам-Измаил,Агар-Измаил,Исаак-Ревека,Исаак-Яков,Исаак-Исав,Ревека-Яков,Ревека-Исав,Яков-Исав,Яков-Лия,Яков-Рахил,Яков-Йосиф,Яков-Юда,Рахил-Йосиф,Моисей-Аарон,Анна-Самуил,Рут-Ноемин,Рут-Вооз,Рут-Давид,Вооз-Давид,Есей-Давид,Давид-Соломон,Давид-Исус,Мария-Исус,Мария-Йосиф Обручник,Захария-Йоан Кръстител,Елисавета-Йоан Кръстител,Елисавета-Захария,Елисавета-Мария,Марта-Лазар,Андрей-Петър'.split(',');
   const PRO_PAIRS = 'Исаия-Рождество,Исаия-Разпятие,Исаия-Исус,Йона-Възкресение,Давид-Разпятие,Йоан Кръстител-Исаия,Михей-Рождество,Михей-Витлеем,Малахия-Йоан Кръстител,Мелхиседек-Исус,Натан-Давид,Натан-Исус,Мория-Голгота'.split(',');
 
-  // Testament tags for Quiz filtering (OT / NT / both)
   const OT_BOOKS = new Set('Битие,Изход,Левит,Числа,Второзаконие,Иисус Навин,Съдии,Рут,1 Царства,2 Царства,3 Царства,4 Царства,Ездра,Неемия,Естир,Йов,Псалми,Притчи,Еклисиаст,Исаия,Йеремия,Йезекиил,Даниил,Осия,Амос,Йона,Михей,Малахия'.split(','));
 
   const CATEGORIES = [
@@ -1429,41 +786,14 @@ document.addEventListener('keydown', e => {
     other: { label: 'Други', color: '#8b9bd8', rgb: '139,155,216' }
   };
 
-  /* ── Guided Thematic Routes ── */
   const ROUTES = [
-    {
-      id: 'faith',
-      name: 'Пътят на вярата',
-      desc: 'От обещанието към Авраам до победата на доверието в Бога.',
-      stops: ['Авраам', 'Жертвата на Исаак', 'Яков', 'Йосиф', 'Моисей', 'Исус Навин', 'Давид', 'Вяра']
-    },
-    {
-      id: 'messiah',
-      name: 'Пророчества за Месията',
-      desc: 'Обещания и предобрази от Стария завет, изпълнени в Исус.',
-      stops: ['Мелхиседек', 'Мория', 'Натан', 'Исаия', 'Михей', 'Витлеем', 'Малахия', 'Рождество', 'Разпятие', 'Възкресение']
-    },
-    {
-      id: 'jesus',
-      name: 'Животът на Исус',
-      desc: 'Основните спирки от Назарет и Кана до празния гроб.',
-      stops: ['Назарет', 'Рождество', 'Кръщение', 'Кана', 'Проповедта на планината', 'Преображение', 'Влизането в Йерусалим', 'Тайната вечеря', 'Гетсимания', 'Голгота', 'Емаус', 'Възнесение']
-    },
-    {
-      id: 'parables',
-      name: 'Притчи и поучения',
-      desc: 'Историите на Исус за милостта, прошката и Божието царство.',
-      stops: ['Сеятелят', 'Добрият самарянин', 'Блудният син', 'Прошка', 'Милосърдие', 'Любов', 'Благодат', 'Мир']
-    },
-    {
-      id: 'paul',
-      name: 'Пътуванията на Павел',
-      desc: 'От гонителя край Дамаск до църквите в Антиохия, Атина и Рим.',
-      stops: ['Стефан', 'Дамаск', 'Антиохия', 'Сила', 'Атина', 'Коринт', 'Ефес', 'Рим', 'Тимотей']
-    }
+    { id: 'faith', name: 'Пътят на вярата', desc: 'От обещанието към Авраам до победата на доверието в Бога.', stops: ['Авраам', 'Жертвата на Исаак', 'Яков', 'Йосиф', 'Моисей', 'Исус Навин', 'Давид', 'Вяра'] },
+    { id: 'messiah', name: 'Пророчества за Месията', desc: 'Обещания и предобрази от Стария завет, изпълнени в Исус.', stops: ['Мелхиседек', 'Мория', 'Натан', 'Исаия', 'Михей', 'Витлеем', 'Малахия', 'Рождество', 'Разпятие', 'Възкресение'] },
+    { id: 'jesus', name: 'Животът на Исус', desc: 'Основните спирки от Назарет и Кана до празния гроб.', stops: ['Назарет', 'Рождество', 'Кръщение', 'Кана', 'Проповедта на планината', 'Преображение', 'Влизането в Йерусалим', 'Тайната вечеря', 'Гетсимания', 'Голгота', 'Емаус', 'Възнесение'] },
+    { id: 'parables', name: 'Притчи и поучения', desc: 'Историите на Исус за милостта, прошката и Божието царство.', stops: ['Сеятелят', 'Добрият самарянин', 'Блудният син', 'Прошка', 'Милосърдие', 'Любов', 'Благодат', 'Мир'] },
+    { id: 'paul', name: 'Пътуванията на Павел', desc: 'От гонителя край Дамаск до църквите в Антиохия, Атина и Рим.', stops: ['Стефан', 'Дамаск', 'Антиохия', 'Сила', 'Атина', 'Коринт', 'Ефес', 'Рим', 'Тимотей'] }
   ];
 
-  /* ── Build 3D Fibonacci Sphere ── */
   const RADIUS = 440;
   const D = RAW_NODES.split('\n').map((line, i, all) => {
     const [n, t, d, r, l] = line.split('|');
@@ -1522,7 +852,6 @@ document.addEventListener('keydown', e => {
     o.baseR = o.n === 'Исус' ? 7.6 : Math.min(6.4, 3.9 + Math.sqrt(o.deg) * 0.6);
   });
 
-  /* ── Timeline (56 curated milestones across 7 eras) ── */
   const TIMELINE_LIST = [
     'Сътворение', 'Адам', 'Ева', 'Потопът', 'Вавилонската кула',
     'Авраам', 'Мелхиседек', 'Агар', 'Сара', 'Жертвата на Исаак', 'Исав', 'Яков', 'Йосиф',
@@ -1539,13 +868,13 @@ document.addEventListener('keydown', e => {
     { name: 'Патриарси', start: 5, end: 12, color: 'rgba(255, 212, 121, 0.05)' },
     { name: 'Изход и съдии', start: 13, end: 21, color: 'rgba(79, 209, 181, 0.055)' },
     { name: 'Царство', start: 22, end: 28, color: 'rgba(255, 180, 120, 0.05)' },
-    { name: 'Пророци и плен', start: 29, end: 44, color: 'rgba(199, 139, 255, 0.055)' },
+    { name: 'Пророци и плен', start: 29,
+end: 44, color: 'rgba(199, 139, 255, 0.055)' },
     { name: 'Евангелията', start: 45, end: 57, color: 'rgba(255, 157, 157, 0.065)' },
     { name: 'Ранната църква', start: 58, end: 64, color: 'rgba(139, 195, 255, 0.055)' }
   ];
   const TL_STEP = 126;
 
-  /* ── Deep-Sky Background ── */
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const BG_STARS = Array.from({ length: 340 }, () => {
     const roll = Math.random();
@@ -1578,7 +907,6 @@ document.addEventListener('keydown', e => {
     });
   }
 
-  /* ── DOM References ── */
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
   const qInput = document.getElementById('q');
@@ -1623,7 +951,6 @@ document.addEventListener('keydown', e => {
   const cardClose = document.getElementById('card-close');
   const toast = document.getElementById('toast');
 
-  /* ── State ── */
   let W = 1, H = 1;
   let timelineMode = false;
   let categoryFilter = '';
@@ -1652,7 +979,6 @@ document.addEventListener('keydown', e => {
   const baseZoom = () => Math.max(0.45, Math.min(1.06, Math.min(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight) / 860));
   z = tz = baseZoom();
 
-  /* ── Helpers ── */
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const isVisible = o => (categoryFilter === '' || o.t === +categoryFilter) && (!timelineMode || (o.n in T));
   const anyPanelOpen = () => Boolean(sel) || quizOpen;
@@ -1685,12 +1011,12 @@ document.addEventListener('keydown', e => {
     return `<a class="ref-link" target="_blank" rel="noopener" href="${passageUrl(ref)}"><span>${esc(ref)}</span><span class="ref-meta">BibleGateway ↗</span></a>`;
   }
 
-  /* ── Share Link (#star=... / #route=... / #view=timeline) ── */
   function buildShareUrl(customHash) {
     let hash = customHash;
     if (hash === undefined) {
       if (activeRoute) hash = `#route=${encodeURIComponent(activeRoute.id)}&step=${routeStep + 1}`;
       else if (sel) hash = `#star=${encodeURIComponent(sel.n)}`;
+      else if (quizOpen && quizState) hash = `#quiz=${quizState.mode}`;
       else if (timelineMode) hash = '#view=timeline';
       else hash = '';
     }
@@ -1734,17 +1060,19 @@ document.addEventListener('keydown', e => {
         return;
       }
     }
-    if (params.get('view') === 'timeline') {
-      setMode(true, true);
+    if (params.get('quiz')) {
+      const mode = params.get('quiz');
+      openQuiz();
+      if (['all','ot','nt'].includes(mode)) startQuiz(mode);
       return;
     }
+    if (params.get('view') === 'timeline') { setMode(true, true); return; }
     if (params.get('star')) {
       const o = N[params.get('star')];
       if (o) openNode(o, { pushHistory: false, shouldFocus: true });
     }
   }
 
-  /* ── Build UI Controls ── */
   function buildFilterChips() {
     const counts = [0, 0, 0, 0];
     D.forEach(o => counts[o.t]++);
@@ -1769,6 +1097,7 @@ document.addEventListener('keydown', e => {
   function setCategory(val) {
     categoryFilter = val; fMobile.value = val;
     [...fChips.querySelectorAll('.chip')].forEach(c => c.classList.toggle('active', c.dataset.val === val));
+    try { localStorage.setItem('bnebe_cat', val); } catch (_) {}
     if (sel && !isVisible(sel) && !activeRoute) closeCard();
   }
 
@@ -1866,7 +1195,6 @@ document.addEventListener('keydown', e => {
       : `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5.2v13.6a.8.8 0 0 0 1.2.69l10.6-6.8a.8.8 0 0 0 0-1.38L8.2 4.51A.8.8 0 0 0 7 5.2z"/></svg>`;
   }
 
-  /* ── Camera Focus (exact center x1=0, y1=0, d=-RADIUS) ── */
   function focusNode(o) {
     if (!o) return;
     if (timelineMode) {
@@ -1882,7 +1210,6 @@ document.addEventListener('keydown', e => {
     if (tz < baseZoom() * 0.95) tz = Math.min(1.22, baseZoom() * 1.12);
   }
 
-  /* ── Detail Card ── */
   function openNode(o, { pushHistory = true, shouldFocus = true } = {}) {
     if (!o) return;
     if (quizOpen) closeQuiz();
@@ -1966,10 +1293,7 @@ document.addEventListener('keydown', e => {
     const rel = e.target.closest('.rel-btn');
     hoveredFromList = rel ? N[rel.dataset.node] || null : null;
   });
-  cardBody.addEventListener('mouseleave', () => { hoveredFromList = null; });
-
-  /* ── Interactive Quiz Game ── */
-  const QUIZ_KEY = 'bibleisko_nebe_quiz_best_v1';
+  cardBody.addEventListener('mouseleave', () => { hoveredFromList = null; }); const QUIZ_KEY = 'bibleisko_nebe_quiz_best_v1';
   const getBest = () => { try { return parseInt(localStorage.getItem(QUIZ_KEY) || '0', 10) || 0; } catch (_) { return 0; } };
   const setBest = v => { try { if (v > getBest()) localStorage.setItem(QUIZ_KEY, String(v)); } catch (_) {} };
 
@@ -2080,7 +1404,7 @@ document.addEventListener('keydown', e => {
     if (ok) quizState.score++;
 
     focusNode(q.ans);
-    sel = q.ans; // Temporarily illuminate answer star on the sky
+    sel = q.ans;
 
     quizBody.querySelectorAll('.quiz-choice').forEach((btn, i) => {
       btn.disabled = true;
@@ -2098,7 +1422,6 @@ document.addEventListener('keydown', e => {
   btnQuiz.onclick = () => quizOpen ? closeQuiz() : openQuiz();
   quizClose.onclick = () => { sel = null; closeQuiz(); };
 
-  /* ── Mode Switch ── */
   function setMode(toTimeline, clearSelection = true) {
     timelineMode = toTimeline;
     btnStars.classList.toggle('active', !toTimeline);
@@ -2110,27 +1433,23 @@ document.addEventListener('keydown', e => {
     legendHint.innerHTML = toTimeline
       ? 'Влачи настрани · Колелце превърта · <strong>Esc</strong> затвори'
       : 'Влачи за въртене · Колелце приближава · <strong>/</strong> търсене · <strong>Интервал</strong> пауза';
-
+    try { localStorage.setItem('bnebe_mode', toTimeline ? 'timeline' : 'stars'); } catch (_) {}
     if (toTimeline) { stopRoute(); if (quizOpen) closeQuiz(); }
     if (clearSelection) closeCard();
     targetYaw = targetPit = null;
     velYaw = velPit = velPan = 0;
-
     if (toTimeline) {
       tz = Math.max(0.75, Math.min(1.05, W / 1150));
       pan = 0; targetPan = 0;
       if (categoryFilter === '1' || categoryFilter === '3') setCategory('');
       showToast('Приблизителен ред според библейския разказ — избери епоха или влачи настрани.', 4000);
-    } else {
-      tz = baseZoom(); targetPan = null;
-    }
+    } else { tz = baseZoom(); targetPan = null; }
     updateSpinIcon();
   }
 
   btnStars.onclick = () => { if (timelineMode) setMode(false); };
   btnTimeline.onclick = () => { if (!timelineMode) setMode(true); };
 
-  /* ── Search Dropdown ── */
   function renderSearch(query) {
     const q = query.trim().toLowerCase();
     qClear.hidden = q.length === 0;
@@ -2149,7 +1468,6 @@ document.addEventListener('keydown', e => {
     scored.sort((a, b) => b.score - a.score || a.o.n.localeCompare(b.o.n, 'bg'));
     srMatches = scored.slice(0, 12).map(s => s.o);
     srActiveIdx = srMatches.length ? 0 : -1;
-
     if (!srMatches.length) {
       srBox.innerHTML = `<div class="sr-empty">Няма намерена звезда за „${esc(query)}“</div>`;
       srBox.hidden = false; return;
@@ -2203,7 +1521,6 @@ document.addEventListener('keydown', e => {
     if (!e.target.closest('#routes-menu') && !e.target.closest('#btn-routes')) toggleRoutesMenu(false);
   });
 
-  /* ── Projection & Rendering ── */
   function projectAll() {
     const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
     const cosP = Math.cos(pit), sinP = Math.sin(pit);
@@ -2284,6 +1601,46 @@ document.addEventListener('keydown', e => {
     ctx.restore();
   }
 
+  function drawCenterGod(time) {
+    const cx = W / 2 + centerOffsetX;
+    const cy = H * 0.52 + centerOffsetY;
+    const baseR = Math.min(64, Math.max(44, W * 0.045));
+    const pulse = prefersReduced ? 1 : 1 + Math.sin(time * 0.002) * 0.04;
+
+    ctx.save();
+    const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, baseR * 2.6);
+    halo.addColorStop(0, 'rgba(255, 236, 179, 0.42)');
+    halo.addColorStop(0.45, 'rgba(255, 212, 121, 0.14)');
+    halo.addColorStop(1, 'rgba(255, 212, 121, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, baseR * 2.6, 0, Math.PI * 2); ctx.fill();
+
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.55)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, baseR * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 212, 121, 0.25)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, baseR * 1.35, 0, Math.PI * 2); ctx.stroke();
+
+    const letters = [
+      { ch: 'Б', label: 'Отец', name: 'Бог Отец', x: cx, y: cy - baseR * 0.28 },
+      { ch: 'О', label: 'Син', name: 'Бог Син', x: cx, y: cy + baseR * 0.24 },
+      { ch: 'Г', label: 'Дух', name: 'Бог Свети Дух', x: cx, y: cy + baseR * 0.76 }
+    ];
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    letters.forEach((L, i) => {
+      ctx.font = `700 ${Math.round(baseR * 0.62)}px Georgia, serif`;
+      ctx.fillStyle = '#fff6dd';
+      ctx.shadowColor = 'rgba(255, 212, 121, 0.85)';
+      ctx.shadowBlur = 14;
+      ctx.fillText(L.ch, L.x, L.y);
+      ctx.shadowBlur = 0;
+      ctx.font = `600 ${Math.round(baseR * 0.17)}px -apple-system, sans-serif`;
+      ctx.fillStyle = 'rgba(255, 228, 168, 0.86)';
+      ctx.fillText(L.label, L.x + baseR * 0.62, L.y + baseR * 0.08);
+    });
+    ctx.restore();
+    return letters;
+  }
+
   function render(time) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
@@ -2295,7 +1652,6 @@ document.addEventListener('keydown', e => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
 
-    // Nebula
     ctx.save();
     ctx.translate(W * 0.5 + ((timelineMode ? -pan * 0.08 : -yaw * 38) % 180), H * 0.5 + (timelineMode ? 0 : pit * 28));
     ctx.rotate(-0.26);
@@ -2304,7 +1660,6 @@ document.addEventListener('keydown', e => {
     ctx.drawImage(nebula, -nebula.width / 2, -nebula.height / 2);
     ctx.restore();
 
-    // Parallax stars
     for (let i = 0; i < BG_STARS.length; i++) {
       const s = BG_STARS[i];
       const ox = timelineMode ? -pan * 0.06 * s.layer : -yaw * 52 * s.layer;
@@ -2325,7 +1680,6 @@ document.addEventListener('keydown', e => {
     if (timelineMode) renderTimeline(time, focus, activeSet);
     else renderSphereGuides();
 
-    // Normal undirected edges
     if (!timelineMode) {
       for (let i = 0; i < EDGES.length; i++) {
         const e = EDGES[i];
@@ -2351,7 +1705,6 @@ document.addEventListener('keydown', e => {
       ctx.setLineDash([]);
     }
 
-    // Active Guided Route Glowing Golden Ribbon
     if (activeRoute && !timelineMode) {
       ctx.save();
       for (let i = 0; i < activeRoute.stops.length - 1; i++) {
@@ -2367,7 +1720,6 @@ document.addEventListener('keydown', e => {
       ctx.restore();
     }
 
-    // Stars
     const sorted = D.filter(isVisible).sort((a, b) => b.pd - a.pd);
     const labelBoxes = [];
     const overlaps = (x, y, w, h) => labelBoxes.some(b => x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y);
@@ -2387,7 +1739,6 @@ document.addEventListener('keydown', e => {
       const r = (isFocused ? o.baseR + 2.6 : o.baseR) * (timelineMode ? 1.06 : o.ps);
       drawStarMarker(o.px, o.py, r, o.t, alpha, o.n === 'Исус', isFocused, cat.color, time, o.twinkle);
 
-      // Step number badge on active route stops
       if (activeRoute && !timelineMode) {
         const si = activeRoute.stops.indexOf(o.n);
         if (si !== -1) {
@@ -2405,7 +1756,8 @@ document.addEventListener('keydown', e => {
       }
     }
 
-    // Anti-collision labels
+    if (!timelineMode) drawCenterGod(time);
+
     ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     const labelOrder = [...sorted].sort((a, b) => {
       const pa = (a === sel || a === hovered || a === hoveredFromList) ? 3 : (activeSet && activeSet.has(a.n)) ? 2 : (a.n === 'Исус' ? 1 : 0);
@@ -2453,7 +1805,8 @@ document.addEventListener('keydown', e => {
     ctx.restore();
   }
 
-  function renderTimeline(time, focus, activeSet) {
+  function renderTimeline(time, focus,
+activeSet) {
     const cx = W / 2 + centerOffsetX, spineY = H * 0.51 + centerOffsetY * 0.3;
     ctx.save();
     ERAS.forEach(era => {
@@ -2505,7 +1858,6 @@ document.addEventListener('keydown', e => {
     ctx.restore();
   }
 
-  /* ── Animation Loop ── */
   let lastT = 0;
   function tick(t) {
     const dt = Math.min(50, lastT ? t - lastT : 16); lastT = t;
@@ -2538,7 +1890,6 @@ document.addEventListener('keydown', e => {
     requestAnimationFrame(tick);
   }
 
-  /* ── Hit Testing & Gestures ── */
   function hitTest(clientX, clientY, radius = 20) {
     const r = canvas.getBoundingClientRect();
     const mx = clientX - r.left, my = clientY - r.top;
@@ -2548,6 +1899,21 @@ document.addEventListener('keydown', e => {
       const o = cands[i], d = Math.hypot(o.px - mx, o.py - my);
       if (d < (o === sel ? radius + 5 : radius) && (best === null || d < bd - 3)) {
         best = o; bd = d; if (d < 9) break;
+      }
+    }
+    if (!best && !timelineMode) {
+      const cx = W / 2 + centerOffsetX, cy = H * 0.52 + centerOffsetY;
+      const baseR = Math.min(64, Math.max(44, W * 0.045));
+      const letters = [
+        { name: 'Бог Отец', x: cx, y: cy - baseR * 0.28 },
+        { name: 'Бог Син', x: cx, y: cy + baseR * 0.24 },
+        { name: 'Бог Свети Дух', x: cx, y: cy + baseR * 0.76 }
+      ];
+      for (const L of letters) {
+        if (Math.hypot(L.x - mx, L.y - my) < baseR * 0.34) {
+          const node = N[L.name];
+          if (node) { best = node; break; }
+        }
       }
     }
     return best;
@@ -2570,7 +1936,7 @@ document.addEventListener('keydown', e => {
         if (hit && hit !== sel) {
           const cat = CATEGORIES[hit.t];
           tipTitle.innerHTML = `<span class="sr-dot" style="background:${cat.color};box-shadow:none"></span>${esc(hit.n)}`;
-          tipSub.textContent = `${cat.singular} · ${hit.r}`;
+          tipSub.textContent = `${cat.singular} · ${hit.l.length} връзки · ${hit.r}`;
           tip.style.left = `${Math.max(100, Math.min(W - 100, hit.px))}px`;
           tip.style.top = `${Math.max(96, hit.py - 10)}px`;
           tip.hidden = false;
@@ -2617,7 +1983,6 @@ document.addEventListener('keydown', e => {
     else zoomBy(e.deltaY < 0 ? 1.13 : 0.885);
   }, { passive: false });
 
-  /* ── Controls & Keyboard ── */
   btnZoomIn.onclick = () => zoomBy(1.3);
   btnZoomOut.onclick = () => zoomBy(0.77);
   btnReset.onclick = () => {
@@ -2633,6 +1998,24 @@ document.addEventListener('keydown', e => {
   legendToggle.onclick = () => {
     const open = legendBox.classList.toggle('open');
     legendToggle.setAttribute('aria-expanded', String(open));
+  };
+
+  let tourTimer = null;
+  const btnTour = document.getElementById('btn-tour');
+  function stopTour() {
+    if (tourTimer) { clearInterval(tourTimer); tourTimer = null; }
+    if (btnTour) btnTour.classList.remove('active');
+  }
+  if (btnTour) btnTour.onclick = () => {
+    if (tourTimer) { stopTour(); showToast('Обиколката е спряна.', 1600); return; }
+    btnTour.classList.add('active');
+    const pick = () => {
+      const pool = D.filter(isVisible);
+      if (pool.length) openNode(pool[Math.floor(Math.random() * pool.length)]);
+    };
+    pick();
+    tourTimer = setInterval(pick, 3200);
+    showToast('Автоматична обиколка — щракни отново за спиране.', 3000);
   };
 
   document.addEventListener('keydown', e => {
@@ -2670,11 +2053,16 @@ document.addEventListener('keydown', e => {
 
   window.addEventListener('hashchange', applyHash);
 
-  /* ── Init ── */
   buildFilterChips();
   buildEdgeFilters();
   buildEraBar();
   updateSpinIcon();
+  try {
+    const savedCat = localStorage.getItem('bnebe_cat');
+    if (savedCat !== null && savedCat !== '') setCategory(savedCat);
+    const savedMode = localStorage.getItem('bnebe_mode');
+    if (savedMode === 'timeline' && !location.hash) setMode(true, false);
+  } catch (_) {}
   applyHash();
   if (!sel && !activeRoute && !timelineMode) {
     showToast(`<strong>Добре дошъл!</strong> ${D.length} звезди · опитай „Маршрути“ или „Викторина“.`, 4800);
