@@ -935,6 +935,7 @@
         <button id="q-clear" hidden aria-label="Изчисти търсенето">×</button>
         <div id="search-results" role="listbox" hidden></div>
       </div>
+      <button id="bbtn" class="tool-btn" title="Библия за четене">📖 <span>Библия</span></button>
 
       <div class="tool-actions">
         <button id="btn-routes" class="tool-btn" title="Тематични маршрути" aria-expanded="false" aria-controls="routes-menu">
@@ -2684,27 +2685,26 @@ document.addEventListener('keydown', e => {
 </script>
 <!-- Четец на Библията -->
 <style>
-#bbtn{position:fixed;right:12px;bottom:calc(52px + env(safe-area-inset-bottom,0px));z-index:900}
-#bbtn,#brd button,#brd select,#brd input{font:inherit;color:#eef0fb;background:#1d2a55;border:1px solid #5566a0;border-radius:6px;padding:5px 10px}
+#brd button,#brd select,#brd input{font:inherit;color:#eef0fb;background:#1d2a55;border:1px solid #5566a0;border-radius:6px;padding:5px 10px}
 #brd{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);box-sizing:border-box;z-index:1000;background:#131d42;color:#eef0fb;display:flex;flex-direction:column;padding:12px;gap:8px;font:17px/1.6 Georgia,serif;user-select:text}
 #brd[hidden]{display:none}#brd .row{display:flex;flex-wrap:wrap;gap:6px}#btx{overflow:auto;flex:1}#btx p{margin:0 0 6px}#btx p.go{cursor:pointer;text-decoration:underline}
 </style>
-<button id="bbtn">📖 Библия</button>
 <div id="brd" hidden>
 <div class="row"><select id="bbk" aria-label="Книга"></select><select id="bch" aria-label="Глава"></select><button id="bpr" aria-label="Предишна глава">‹</button><button id="bnx" aria-label="Следваща глава">›</button><button id="bcl">Затвори</button></div>
-<div class="row"><input id="bsq" placeholder="Търси дума и Enter" aria-label="Търсене в Библията"><label>Зареди JSON: <input id="bfl" type="file" accept=".json"></label></div>
-<div id="btx">Избери JSON файла с Библията от своето устройство.</div>
+<div class="row"><input id="bsq" placeholder="Търси дума и Enter" aria-label="Търсене в Библията"><details><summary>Мой файл</summary><input id="bfl" type="file" accept=".json" aria-label="Зареди JSON"></details></div>
+<div id="btx"></div>
 </div>
 <script>
 (()=>{
-const g=id=>document.getElementById(id);let B=null,want=null;
+const g=id=>document.getElementById(id);let B=null,stub=true,want=null;
 const EN='Genesis,Exodus,Leviticus,Numbers,Deuteronomy,Joshua,Judges,Ruth,1 Samuel,2 Samuel,1 Kings,2 Kings,1 Chronicles,2 Chronicles,Ezra,Nehemiah,Esther,Job,Psalms,Proverbs,Ecclesiastes,Song of Songs,Isaiah,Jeremiah,Lamentations,Ezekiel,Daniel,Hosea,Joel,Amos,Obadiah,Jonah,Micah,Nahum,Habakkuk,Zephaniah,Haggai,Zechariah,Malachi,Matthew,Mark,Luke,John,Acts,Romans,1 Corinthians,2 Corinthians,Galatians,Ephesians,Philippians,Colossians,1 Thessalonians,2 Thessalonians,1 Timothy,2 Timothy,Titus,Philemon,Hebrews,James,1 Peter,2 Peter,1 John,2 John,3 John,Jude,Revelation'.split(',');
 function db(mode,fn){try{const o=indexedDB.open('nebe-bible',1);o.onupgradeneeded=()=>o.result.createObjectStore('s');o.onsuccess=()=>fn(o.result.transaction('s',mode).objectStore('s'))}catch(e){}}
-function use(d){if(!Array.isArray(d)||!d[0]||!d[0].chapters)throw 0;B=d;g('bbk').replaceChildren(...d.map((b,i)=>new Option(b.name,i)));const w=want||[0,1];show(w[0],w[1])}
+function use(d){if(!Array.isArray(d)||!d[0]||!d[0].chapters)throw 0;B=d;stub=false;g('bbk').replaceChildren(...d.map((b,i)=>new Option(b.name,i)));const w=want||[0,1];show(w[0],w[1])}
 function show(b,c){if(!B[b])return;const n=B[b].chapters.length;c=Math.min(n,Math.max(1,c));g('bbk').value=b;g('bch').replaceChildren(...Array.from({length:n},(_,i)=>new Option('Глава '+(i+1),i+1)));g('bch').value=c;
+if(stub){const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.style.color='#ffd479';a.href='https://www.biblegateway.com/passage/?search='+encodeURIComponent(EN[b]+' '+c)+'&version=BPB';a.textContent='Прочети '+B[b].name+' '+c+' в BibleGateway';g('btx').replaceChildren(a);return}
 g('btx').replaceChildren(...B[b].chapters[c-1].map((t,i)=>{const p=document.createElement('p'),s=document.createElement('sup');s.textContent=i+1+' ';p.append(s,t);return p}));g('btx').scrollTop=0}
 function step(d){if(!B)return;let b=+g('bbk').value,c=+g('bch').value+d;if(c<1){if(!b)return;b--;c=B[b].chapters.length}else if(c>B[b].chapters.length){if(b===B.length-1)return;b++;c=1}show(b,c)}
-function find(q){q=q.trim().toLowerCase();if(!B||q.length<3)return;const out=[];
+function find(q){q=q.trim().toLowerCase();if(q.length<3)return;if(stub){g('btx').textContent='Търсенето по думи работи след зареждане на текст.';return}const out=[];
 B.forEach((bk,b)=>bk.chapters.forEach((ch,c)=>ch.forEach((t,v)=>{if(out.length<100&&t.toLowerCase().includes(q)){const p=document.createElement('p');p.className='go';p.tabIndex=0;p.textContent=bk.name+' '+(c+1)+':'+(v+1)+' — '+t;p.onclick=p.onkeydown=()=>show(b,c+1);out.push(p)}})));
 g('btx').replaceChildren(...(out.length?out:['Няма намерени стихове.']))}
 g('bbtn').onclick=()=>g('brd').hidden=false;g('bcl').onclick=()=>g('brd').hidden=true;
@@ -2713,8 +2713,10 @@ g('bpr').onclick=()=>step(-1);g('bnx').onclick=()=>step(1);
 g('bsq').onkeydown=e=>{if(e.key==='Enter')find(g('bsq').value)};
 g('brd').addEventListener('keydown',e=>e.stopPropagation());
 g('bfl').onchange=async()=>{const f=g('bfl').files[0];if(!f)return;try{const d=JSON.parse((await f.text()).replace(/^\uFEFF/,''));use(d);db('readwrite',s=>s.put(d,'b'))}catch(e){g('btx').textContent='Файлът не може да се прочете. Провери формата.'}};
-db('readonly',s=>{const r=s.get('b');r.onsuccess=()=>{if(r.result&&!B)use(r.result)}});
-document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="biblegateway.com/passage"]');if(!a||!B)return;
+const NM='Битие,Изход,Левит,Числа,Второзаконие,Исус Навиев,Съдии,Рут,1 Царе,2 Царе,3 Царе,4 Царе,1 Летописи,2 Летописи,Ездра,Неемия,Естир,Йов,Псалми,Притчи,Еклесиаст,Песен на песните,Исая,Еремия,Плач Еремиев,Езекил,Данаил,Осия,Иоил,Амос,Авдий,Йон,Михей,Наум,Авакум,Софоний,Агей,Захария,Малахия,Матей,Марко,Лука,Йоан,Деяния,Римляни,1 Коринтяни,2 Коринтяни,Галатяни,Ефесяни,Филипяни,Колосяни,1 Солунци,2 Солунци,1 Тимотей,2 Тимотей,Тит,Филимон,Евреи,Яков,1 Петрово,2 Петрово,1 Йоаново,2 Йоаново,3 Йоаново,Юда,Откровение'.split(','),CN=[50, 40, 27, 36, 34, 24, 21, 4, 31, 24, 22, 25, 29, 36, 10, 13, 10, 42, 150, 31, 12, 8, 66, 52, 5, 48, 12, 14, 3, 9, 1, 4, 7, 3, 3, 3, 2, 14, 4, 28, 16, 24, 21, 28, 16, 16, 13, 6, 6, 4, 4, 5, 3, 6, 4, 3, 1, 13, 5, 5, 3, 5, 1, 1, 1, 22];
+B=NM.map((name,i)=>({name,chapters:Array(CN[i]).fill(null)}));g('bbk').replaceChildren(...NM.map((n,i)=>new Option(n,i)));show(0,1);
+fetch('bible-open.json').then(r=>r.ok?r.json():Promise.reject()).then(use).catch(()=>db('readonly',s=>{const r=s.get('b');r.onsuccess=()=>{if(r.result&&stub)use(r.result)}}));
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="biblegateway.com/passage"]');if(!a||stub)return;
 const m=(new URL(a.href).searchParams.get('search')||'').match(/^(.+?) (\d+)/),i=m?EN.indexOf(m[1]):-1;if(i<0)return;e.preventDefault();g('brd').hidden=false;show(i,+m[2])},true);
 })();
 </script>
