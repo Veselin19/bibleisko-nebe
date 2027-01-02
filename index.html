@@ -2283,9 +2283,7 @@ document.addEventListener('keydown', e => {
     ctx.beginPath(); ctx.arc(x, y, rad * 0.92 * tw, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-    return letters;
-  }
-
+   
   function render(time) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
