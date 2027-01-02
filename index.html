@@ -2769,7 +2769,7 @@ g('bbk').onchange=()=>show(+g('bbk').value,1);g('bch').onchange=()=>show(+g('bbk
 g('bpr').onclick=()=>step(-1);g('bnx').onclick=()=>step(1);
 g('bsq').onkeydown=e=>{if(e.key==='Enter')find(g('bsq').value)};
 g('brd').addEventListener('keydown',e=>e.stopPropagation());
-fetch('./bul-bulgarian.json')
+fetch('./библия.json')
   .then(r => r.json())
   .then(d => { use(d); db('readwrite', s => s.put(d, 'b')); })
   .catch(e => { g('btx').textContent = 'Библията не може да се зареди.'; });
