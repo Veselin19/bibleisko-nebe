@@ -2769,7 +2769,10 @@ g('bbk').onchange=()=>show(+g('bbk').value,1);g('bch').onchange=()=>show(+g('bbk
 g('bpr').onclick=()=>step(-1);g('bnx').onclick=()=>step(1);
 g('bsq').onkeydown=e=>{if(e.key==='Enter')find(g('bsq').value)};
 g('brd').addEventListener('keydown',e=>e.stopPropagation());
-g('bfl').onchange=async()=>{const f=g('bfl').files[0];if(!f)return;try{const d=JSON.parse((await f.text()).replace(/^\uFEFF/,''));use(d);db('readwrite',s=>s.put(d,'b'))}catch(e){g('btx').textContent='Файлът не може да се прочете. Провери формата.'}};
+fetch('./bul-bulgarian.json')
+  .then(r => r.json())
+  .then(d => { use(d); db('readwrite', s => s.put(d, 'b')); })
+  .catch(e => { g('btx').textContent = 'Библията не може да се зареди.'; });
 db('readonly',s=>{const r=s.get('b');r.onsuccess=()=>{if(r.result&&!B)use(r.result)}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href*="biblegateway.com/passage"]');if(!a||!B)return;
 const m=(new URL(a.href).searchParams.get('search')||'').match(/^(.+?) (\d+)/),i=m?EN.indexOf(m[1]):-1;if(i<0)return;e.preventDefault();g('brd').hidden=false;show(i,+m[2])},true);
