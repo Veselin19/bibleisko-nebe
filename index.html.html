@@ -2322,7 +2322,7 @@ document.addEventListener('keydown', e => {
     });
     ctx.restore();
     return letters;
-  } const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth, ch = canvas.clientHeight;
     if (cw !== W || ch !== H || canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
       W = cw; H = ch;
