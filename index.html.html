@@ -2356,6 +2356,7 @@ document.addEventListener('keydown', e => {
     ctx.globalAlpha = 1;
 
     projectAll();
+     if (!timelineMode) drawCenterGod(time);
     const focus = hoveredFromList || hovered || sel;
     const routeSet = activeRoute ? new Set(activeRoute.stops) : null;
     const activeSet = routeSet ? routeSet : (focus ? new Set([focus.n, ...focus.l]) : null);
